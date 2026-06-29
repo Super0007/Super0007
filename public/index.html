@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supertrade Copy Trade</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="rail">
+        <div class="brand">
+          <span class="brand-mark">ST</span>
+          <div>
+            <strong>Supertrade</strong>
+            <small>Copy Trade</small>
+          </div>
+        </div>
+        <nav class="side-nav" aria-label="Primary navigation">
+          <button class="nav-link active" data-page="dashboard">Dashboard</button>
+          <button class="nav-link" data-page="market">Market</button>
+          <button class="nav-link" data-page="team">Team</button>
+          <button class="nav-link" data-page="orders">Orders</button>
+          <button class="nav-link" data-page="mine">Mine</button>
+          <button class="nav-link admin-only" data-page="admin">Admin</button>
+        </nav>
+        <a class="support-link" href="https://t.me/supertrade_support" target="_blank" rel="noreferrer">Telegram support</a>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Welcome, <span id="welcomeName">Trader</span></p>
+            <h1 id="pageTitle">Dashboard</h1>
+          </div>
+          <div class="top-actions">
+            <span class="time-chip" id="ukTime">UK --:--</span>
+            <button class="ghost-button" id="signOutBtn">Sign out</button>
+          </div>
+        </header>
+
+        <section class="auth-panel" id="authPanel">
+          <div class="auth-copy">
+            <p class="eyebrow">USDT BEP20 copy trading</p>
+            <h2>Professional signal-led trading desk</h2>
+            <p>Use verified Supertrade signals, manage two wallet balances, track sessions, and monitor team rewards from one platform.</p>
+          </div>
+          <form class="auth-card" id="authForm">
+            <label>Username <input id="username" required placeholder="e.g. AdaCapital" /></label>
+            <label>Email <input id="email" type="email" required placeholder="you@example.com" /></label>
+            <label class="password-row">Password <span><input id="password" type="password" required placeholder="Create password" /><button type="button" id="togglePassword" aria-label="Show password">Show</button></span></label>
+            <label>Referral code <input id="refCode" placeholder="Optional" /></label>
+            <button class="primary-button" type="submit">Create account / Sign in</button>
+            <p class="form-note">Email confirmation is disabled for this demo flow. Admin username receives admin access and $100 main balance.</p>
+          </form>
+        </section>
+
+        <section class="page active" id="dashboard">
+          <div class="metric-grid">
+            <article class="metric strong"><span>Main account</span><strong id="mainBalance">$0.00</strong><small>Deposits, recharge bonus, referral rewards and commissions</small></article>
+            <article class="metric"><span>Trading account</span><strong id="tradingBalance">$0.00</strong><small>Trade-only funds and locked first-time session earnings</small></article>
+            <article class="metric"><span>Total withdrawable</span><strong id="withdrawableBalance">$0.00</strong><small>Available 08:00-21:00 UK, once daily</small></article>
+            <article class="metric"><span>15-day lock</span><strong id="lockCountdown">Inactive</strong><small>Applies to new first-time traders</small></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <form class="panel" id="depositForm">
+              <div class="panel-head"><h2>Recharge</h2><span>USDT BEP20 only</span></div>
+              <label>Amount <input id="depositAmount" type="number" min="10" step="0.01" value="10" /></label>
+              <label>On-chain hash <input id="depositHash" placeholder="0x..." /></label>
+              <p class="wallet-address">Wallet: <button type="button" class="copy-address" data-copy="0xa3396Eb44386F96f24562d8cF33100e49994F952">0xa3396...F952</button></p>
+              <button class="primary-button" type="submit">Submit recharge</button>
+            </form>
+
+            <form class="panel" id="transferForm">
+              <div class="panel-head"><h2>Transfer funds</h2><span>Main to trading, trading to main after lock</span></div>
+              <label>Direction
+                <select id="transferDirection">
+                  <option value="mainToTrading">Main account to trading account</option>
+                  <option value="tradingToMain">Trading account to main account</option>
+                </select>
+              </label>
+              <label>Amount <input id="transferAmount" type="number" min="0" step="0.01" value="20" /></label>
+              <button class="secondary-button" type="submit">Transfer</button>
+            </form>
+
+            <form class="panel" id="withdrawForm">
+              <div class="panel-head"><h2>Withdraw</h2><span>08:00-21:00 UK</span></div>
+              <label>Amount <input id="withdrawAmount" type="number" min="10" step="0.01" value="10" /></label>
+              <label>USDT BEP20 address <input id="withdrawAddress" value="0xa3396Eb44386F96f24562d8cF33100e49994F952" /></label>
+              <button class="primary-button" type="submit">Request withdrawal</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="page" id="market">
+          <div class="market-layout">
+            <article class="trading-floor">
+              <div class="panel-head"><h2>Live trading floor</h2><span id="nextSession">Next session --:--</span></div>
+              <canvas id="marketCanvas" width="900" height="360" aria-label="Trading floor graph"></canvas>
+              <div class="ticker" id="tickerTape"></div>
+            </article>
+            <form class="panel trade-ticket" id="tradeForm">
+              <div class="panel-head"><h2>Trade execution</h2><span id="tradeStatus">Waiting for session</span></div>
+              <p class="available-line">Available balance <strong id="tradeAvailable">$0.00</strong></p>
+              <label>Amount
+                <span class="input-with-button"><input id="tradeAmount" type="number" min="20" step="0.01" value="20" /><button type="button" id="maxTrade">Max</button></span>
+              </label>
+              <label>Signal code <input id="signalCode" placeholder="Enter verified signal" /></label>
+              <div class="segmented">
+                <button type="button" class="mode active" data-mode="Long">Long</button>
+                <button type="button" class="mode" data-mode="Short">Short</button>
+              </div>
+              <button class="primary-button" type="submit">Verify signal and copy trade</button>
+              <div class="status-stack">
+                <span>Open trades <strong id="openTrades">0</strong></span>
+                <span>Closed trades <strong id="closedTrades">0</strong></span>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="page" id="team">
+          <div class="panel">
+            <div class="panel-head"><h2>Team network</h2><span>Level 1: 5%, Level 2: 3%, Level 3: 1%</span></div>
+            <div class="ref-box">
+              <input id="referralLink" readonly />
+              <button class="secondary-button" id="copyReferral">Copy</button>
+            </div>
+            <div id="downlineList" class="list"></div>
+          </div>
+        </section>
+
+        <section class="page" id="orders">
+          <div class="metric-grid compact">
+            <article class="metric"><span>Total trades</span><strong id="totalTrades">0</strong></article>
+            <article class="metric"><span>Total profit</span><strong id="totalProfit">$0.00</strong></article>
+            <article class="metric"><span>Active trades</span><strong id="activeTrades">0</strong></article>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>History</h2><span>Completed copy sessions</span></div>
+            <div id="orderHistory" class="list"></div>
+          </div>
+        </section>
+
+        <section class="page" id="mine">
+          <div class="settings-grid">
+            <article class="panel">
+              <div class="panel-head"><h2>Account rules</h2><span>Supertrade copy trade</span></div>
+              <div class="faq" id="faqList"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><h2>Profile</h2><span>Wallet and access</span></div>
+              <p id="profileSummary"></p>
+              <button class="ghost-button" id="mineSignOut">Sign out</button>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" id="admin">
+          <div class="admin-grid">
+            <form class="panel" id="adminSignalForm">
+              <div class="panel-head"><h2>Signal generator</h2><span>Assign by date and session</span></div>
+              <label>Date <input id="adminSignalDate" type="date" /></label>
+              <label>Session
+                <select id="adminSignalSession"><option value="morning">09:00-11:00</option><option value="evening">15:00-17:00</option></select>
+              </label>
+              <label>Direction <select id="adminSignalDirection"><option>Long</option><option>Short</option></select></label>
+              <button class="primary-button" type="submit">Generate signal</button>
+              <div class="generated-signal"><span id="generatedSignal">No signal</span><button type="button" id="copySignal">Copy</button></div>
+            </form>
+            <form class="panel" id="adminConfigForm">
+              <div class="panel-head"><h2>Platform controls</h2><span>Modify platform settings</span></div>
+              <label>Maintenance message <input id="maintenanceMessage" value="Markets operating normally" /></label>
+              <label>Telegram support URL <input id="telegramUrl" value="https://t.me/supertrade_support" /></label>
+              <button class="secondary-button" type="submit">Save controls</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button class="nav-link active" data-page="dashboard">Dashboard</button>
+      <button class="nav-link" data-page="market">Market</button>
+      <button class="nav-link" data-page="team">Team</button>
+      <button class="nav-link" data-page="orders">Orders</button>
+      <button class="nav-link" data-page="mine">Mine</button>
+      <button class="nav-link admin-only" data-page="admin">Admin</button>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>
